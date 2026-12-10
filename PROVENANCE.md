@@ -37,3 +37,10 @@ callback interfaces and contract revision.
 
 SDK v0.5.0 shares its Go wire generator with the Arctex protocol module.
 The OpenAPI 0.6.0 lock, HTTP transport and generated Go output are preserved.
+
+## Asynchronous quotation
+
+SDK v0.6.0 uses the 0.6.3 producer contract from the
+[Arctex async quotation change](https://github.com/arctex-one/crypto-processing/pull/336).
+Standalone and bulk submission return a durable request reference. The existing
+quote and transfer identities remain available through their original methods.

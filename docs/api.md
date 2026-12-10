@@ -1,8 +1,8 @@
 # API reference
 
-[Documentation index](../README.md#start-here) · [Examples](examples.md) · [Published schema](https://docs.arctex.one/openapi.json)
+[Documentation index](../README.md#start-here) · [Examples](examples.md) · [Published schema](https://docs.arctex.one/contracts/0.6.3/openapi.json)
 
-This reference describes client release `v0.5.0`. Resource fields, supported filters, status values and installation-specific route constraints are defined by the external schema pinned in that release. No schema snapshot is maintained here.
+This reference describes client release `v0.6.0`. Resource fields, supported filters, status values and installation-specific route constraints are defined by the external schema pinned in that release. No schema snapshot is maintained here.
 
 ## Typed HTTP client
 
@@ -21,6 +21,9 @@ Every method's first argument is `context.Context`. Reference arguments are stri
 | `CreateReceivingAddress` | `POST /v1/receiving-addresses` | `CreateReceivingAddress` | `ReceivingAddress` |
 | `ListReceivingAddresses` | `GET /v1/receiving-addresses` | — | `ReceivingAddressList` |
 | `GetReceivingAddress` | `GET /v1/receiving-addresses/{receiving_address_ref}` | — | `ReceivingAddress` |
+| `SubmitQuoteRequest` | `POST /v1/quote-requests` | `QuoteRequest` | `QuoteRequestAcceptance` |
+| `SubmitQuoteBatchRequest` | `POST /v1/quote-requests/batch` | `QuoteBatchRequest` | `QuoteRequestAcceptance` |
+| `GetQuoteRequest` | `GET /v1/quote-requests/{request_ref}` | — | `QuoteRequestStatus` |
 | `CreateQuote` | `POST /v1/quotes` | `QuoteRequest` | `Quote` |
 | `SubmitTransfer` | `POST /v1/transfers` | `SubmitTransfer` | `Transfer` |
 | `ListTransfers` | `GET /v1/transfers` | — | `TransferList` |
