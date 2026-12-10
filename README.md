@@ -23,7 +23,7 @@ cd client-go
 make build
 ```
 
-`make build`, `make test` and `make check` regenerate wire code before compilation. The generator fetches the [published OpenAPI schema](https://docs.arctex.one/contracts/0.6.0/openapi.json), then verifies the version and SHA-256 recorded in [schema.lock.json](schema.lock.json). Generated Go and schema snapshots are not tracked in the current source tree. Webhook wire rules and build-time Go generation come from the [shared Arctex protocol module](https://github.com/arctex-one/api-protocol-go), which uses the Go standard library.
+`make build`, `make test` and `make check` regenerate wire code before compilation. The generator fetches the [published OpenAPI schema](https://docs.arctex.one/contracts/0.6.3/openapi.json), then verifies the version and SHA-256 recorded in [schema.lock.json](schema.lock.json). Generated Go and schema snapshots are not tracked in the current source tree. Webhook wire rules and build-time Go generation come from the [shared Arctex protocol module](https://github.com/arctex-one/api-protocol-go), which uses the Go standard library.
 
 Consumer applications must also generate before builds, tests, lint and container compilation:
 
