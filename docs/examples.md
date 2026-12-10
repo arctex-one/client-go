@@ -52,9 +52,12 @@ func CreateAddress(ctx context.Context, client *wire.Client, originalKey string,
 
 The request contains `AccountRef` and `Asset`. Retain historical address attribution through rotations and late deposits; a pooled account alone does not identify the original customer.
 
-## Request a quote
+## Request an asynchronous quote
 
-This example constructs an ordinary native-asset quote. Network/route support comes from the installation's catalog. For a token, use the exact `TOKEN_CONTRACT` asset identity and contract from that catalog. Do not normalize the original request differently on replay.
+Persist the original request and idempotency key before posting either kind of
+quote. Store the returned request reference so recovery can resume a status
+read. If the acknowledgment is uncertain, repeat the same submission with its
+original input and key.
 
 ```go
 package example
@@ -65,27 +68,25 @@ import (
     wire "github.com/arctex-one/client-go/generated"
 )
 
-func RequestNativeQuote(ctx context.Context, client *wire.Client, originalKey,
-    accountRef, network, currency, recipient, amount string,
-    persist func(context.Context, string, wire.QuoteRequest) error,
-) (*wire.Quote, error) {
-    asset := wire.Asset{Network: network, Currency: currency, Kind: "NATIVE"}
-    request := wire.QuoteRequest{
-        SourceAccountRef: accountRef,
-        SourceAsset: asset,
-        Destination: wire.Destination{Asset: asset, Address: recipient},
-        Amount: amount,
-        SettlementMode: "FIX_SOURCE",
-        FeeTreatment: "ADD_TO_SOURCE",
-    }
-    if err := persist(ctx, originalKey, request); err != nil {
-        return nil, err
-    }
-    return client.CreateQuote(ctx, nil, originalKey, request)
+func StartQuote(ctx context.Context, client *wire.Client, key string, input wire.QuoteRequest) (*wire.QuoteRequestAcceptance, error) {
+    return client.SubmitQuoteRequest(ctx, nil, key, input)
+}
+
+func StartBulkQuote(ctx context.Context, client *wire.Client, key string, input wire.QuoteBatchRequest) (*wire.QuoteRequestAcceptance, error) {
+    return client.SubmitQuoteBatchRequest(ctx, nil, key, input)
+}
+
+func ReadQuoteRequest(ctx context.Context, client *wire.Client, requestRef string) (*wire.QuoteRequestStatus, error) {
+    return client.GetQuoteRequest(ctx, requestRef, nil)
 }
 ```
 
-Before presenting or accepting a quote, your gateway checks its original instructions, asset/account scope, executable state/readiness and complete economics. Absent price fields are not zero. Apply your customer pricing and approval rules separately from Arctex processing fees.
+Schedule reads with bounded delays while the request is queued or running.
+The caller owns wait deadlines and can continue reading a known reference after
+a timeout. Bulk items retain their own keys and can complete with different
+outcomes. Validate the original scope, instructions, economics, readiness and
+expiry before presenting or submitting a quote. Synchronous quote methods remain
+available for existing integrations.
 
 ## Submit an accepted quote
 

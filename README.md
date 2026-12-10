@@ -2,7 +2,7 @@
 
 The shared Go client for Arctex.One processing: accounts, receiving addresses, quotations, transfers and committed financial effects over the public HTTP API. Sendico and MCRM integration gateways use this module while retaining their customer authorization, durable recovery and accounting rules.
 
-**Module:** `github.com/arctex-one/client-go` · **Client release:** `v0.5.0` · **API:** `/v1`, draft contract `0.6.0` · **Go:** `1.27.1+`
+**Module:** `github.com/arctex-one/client-go` · **Client release:** `v0.6.0` · **API:** `/v1`, draft contract `0.6.3` · **Go:** `1.27.1+`
 
 ## Start here
 
