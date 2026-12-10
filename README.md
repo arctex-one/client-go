@@ -28,7 +28,7 @@ make build
 Consumer applications must also generate before builds, tests, lint and container compilation:
 
 ```sh
-go run github.com/arctex-one/client-go/tools/prepare@v0.5.0 .generated/arctex-client-go
+go run github.com/arctex-one/client-go/tools/prepare@v0.6.0 .generated/arctex-client-go
 ```
 
 The command prepares the pinned public module in an ignored, owned build directory. The application's `go.mod` replaces the dependency with that generated directory. Follow the [complete setup recipe](docs/getting-started.md); bare `go build` and `go get` do not run generators.
