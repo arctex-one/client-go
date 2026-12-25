@@ -24,6 +24,45 @@ A quotation is executable only when the producer supplies a supported route, exe
 
 The generated methods return an allocated response alongside an error. Never consume that response when `err != nil`. Wire models preserve unknown JSON fields in `AdditionalFields`, decimal strings, version strings and optional field presence. They are bindings, not a JSON Schema validator or posting authorization.
 
+## Upgrading from v0.6.0
+
+Upgrade the adapter and SDK together. Draft 0.9.0 moves recognized fields
+out of `AdditionalFields` into typed optional fields. Check all consumers of
+`ReceivingAddress.PredecessorRef`, `ReceivingAddress.SuccessorRef`,
+`Account.StandaloneAmlPrimary` and `Transfer.Transactions`. Preserve absent
+values. Keep changing link metadata separate from immutable customer wallet
+details. Confirm support for the header, new routes and event before enabling
+these features. The previous schema remains available at its versioned URL.
+
+## Receiving address changes
+
+Before displaying payment instructions, call
+`publicapi.ReadReceivingAddress(ctx, client, ref)` on the saved customer
+reference. Require the original account and exact asset, including network,
+currency, kind and token contract. Only display an `ACTIVE` address with
+`publicapi.RotationNone`. For `DISABLED` and `publicapi.RotationReplaced`,
+read the exact `SuccessorRef` and verify its reciprocal `PredecessorRef`.
+Repeat until active. Reject cycles and inconsistent evidence. Save the
+chain before displaying the final address and its optional memo.
+
+Keep disabled addresses unavailable. `RotationPending` indicates work in
+progress, `RotationUnresolved` requires review and `RotationNone` on a
+disabled address provides no replacement. Pause display on unknown states,
+missing headers or errors. Retain all references for historical attribution.
+Never infer ownership from a shared account or credit a rotation.
+
+Explicitly opt in to `receiving_address.updated` and authenticate the
+original bytes. Its `ReceivingAddressEvent.Data` carries a reference and
+decimal version string. Deduplicate by stable event ID and read the current
+address. Acknowledged, missed and unsubscribed changes can be recovered
+with `ListReceivingAddressChanges` even if no money moved. Start without a
+cursor, persist revisions by tenant, reference and version, then save each
+page's `NextCursor`, including empty and final pages. On HTTP 410 rebuild
+from retained history, deduplicating against saved work. A successor can
+appear before its predecessor's updated snapshot. See the [provider
+guide](https://docs.arctex.one/guide.md#wallet-rotation) and
+[synthetic fixtures](https://docs.arctex.one/contracts/0.9.0/receiving-rotation.json).
+
 ## Pagination and recovery
 
 Use `url.Values` for the surface's documented filters and opaque cursor. For example:
@@ -63,7 +102,7 @@ Persisted legacy deliveries continue to use their original HMAC key and
 modes allowed by the installation's migration policy, and never retry a failed
 signature with another algorithm.
 
-After authentication, decode `generated.FinancialEvent`, `DepositEvent` or `TransferEvent`. Persist the authenticated raw envelope and stable event/effect identities in a durable inbox before acknowledgement. Retries can use a new signing time and delivery ID, so timestamp windows do not replace durable event/effect deduplication. Keep key outages fail-closed. Do not log keys, raw callback bodies or sensitive payment details.
+After authentication, decode `generated.FinancialEvent`, `DepositEvent`, `ReceivingAddressEvent` or `TransferEvent`. Persist the authenticated raw envelope and stable event/effect identities in a durable inbox before acknowledgement. Retries can use a new signing time and delivery ID, so timestamp windows do not replace durable event/effect deduplication. Keep key outages fail-closed. Do not log keys, raw callback bodies or sensitive payment details.
 
 ## Committed effects
 
@@ -73,7 +112,7 @@ This guard does not prove account ownership, complete source history, posting ba
 
 ## Source-only builds and migration
 
-Require `github.com/arctex-one/client-go v0.6.0`. Replace the module with a repository-ignored `.generated/arctex-client-go` build directory (adjust the relative path for nested modules). Run `go run github.com/arctex-one/client-go/tools/prepare@v0.6.0 <build-directory>` before every application build, test, analysis and container compile. The explicit pinned version is required; do not use `@latest`. Put generation in the actual build entry points, including CI and Docker, not in a manual prerequisite. `go build` itself does not execute Go generators.
+Require `github.com/arctex-one/client-go v0.7.0`. Replace the module with a repository-ignored `.generated/arctex-client-go` build directory (adjust the relative path for nested modules). Run `go run github.com/arctex-one/client-go/tools/prepare@v0.7.0 <build-directory>` before every application build, test, analysis and container compile. The explicit pinned version is required; do not use `@latest`. Put generation in the actual build entry points, including CI and Docker, not in a manual prerequisite. `go build` itself does not execute Go generators.
 
 The prepare command obtains its source from the verified public Go module, copies it to a temporary directory and runs the same source generator. It publishes only after generation succeeds, refuses an unowned output directory, preserves the old directory on failure and never mutates the shared Go module cache. Generated Go is ignored, never committed. The marker file identifies owned generated output; do not create one in a user directory. Parallel preparation of the same directory fails explicitly under its generation lock.
 

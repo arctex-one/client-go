@@ -44,3 +44,13 @@ SDK v0.6.0 uses the 0.6.3 producer contract from the
 [Arctex async quotation change](https://github.com/arctex-one/crypto-processing/pull/336).
 Standalone and bulk submission return a durable request reference. The existing
 quote and transfer identities remain available through their original methods.
+
+## Receiving address changes
+
+SDK v0.7.0 binds the [draft 0.9.0 producer contract](https://docs.arctex.one/contracts/0.9.0/openapi.json).
+The typed links, change feed and event envelope come from that schema.
+The detail helper and its portable tests come from the Arctex public
+integration kit. Consumer-specific mapping, display and deposit recovery
+remain with each gateway. Existing schema downloads remain available.
+See the [migration notes](docs/integration.md#upgrading-from-v060) for
+previously untyped fields recognized by this release.

@@ -52,6 +52,46 @@ func CreateAddress(ctx context.Context, client *wire.Client, originalKey string,
 
 The request contains `AccountRef` and `Asset`. Retain historical address attribution through rotations and late deposits; a pooled account alone does not identify the original customer.
 
+## Recover receiving address changes
+
+Resume with the last durable cursor, or pass an empty cursor for the initial
+baseline. Commit each page's revisions and its next checkpoint together.
+Recheck the [current address](integration.md#receiving-address-changes)
+before display, including when a webhook arrives during recovery.
+
+```go
+package example
+
+import (
+    "context"
+    "net/url"
+
+    wire "github.com/arctex-one/client-go/generated"
+)
+
+func RecoverAddresses(ctx context.Context, client *wire.Client, cursor string,
+    commit func(context.Context, []wire.ReceivingAddressChange, string) error,
+) error {
+    query := url.Values{}
+    if cursor != "" {
+        query.Set("cursor", cursor)
+    }
+    for {
+        page, err := client.ListReceivingAddressChanges(ctx, query)
+        if err != nil {
+            return err
+        }
+        if err := commit(ctx, page.Items, page.NextCursor); err != nil {
+            return err
+        }
+        if !page.HasMore {
+            return nil
+        }
+        query.Set("cursor", page.NextCursor)
+    }
+}
+```
+
 ## Request an asynchronous quote
 
 Persist the original request and idempotency key before posting either kind of

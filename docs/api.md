@@ -1,8 +1,8 @@
 # API reference
 
-[Documentation index](../README.md#start-here) · [Examples](examples.md) · [Published schema](https://docs.arctex.one/contracts/0.6.3/openapi.json)
+[Documentation index](../README.md#start-here) · [Examples](examples.md) · [Published schema](https://docs.arctex.one/contracts/0.9.0/openapi.json)
 
-This reference describes client release `v0.6.0`. Resource fields, supported filters, status values and installation-specific route constraints are defined by the external schema pinned in that release. No schema snapshot is maintained here.
+This reference describes client release `v0.7.0`. Resource fields, supported filters, status values and installation-specific route constraints are defined by the external schema pinned in that release. No schema snapshot is maintained here.
 
 ## Typed HTTP client
 
@@ -21,6 +21,11 @@ Every method's first argument is `context.Context`. Reference arguments are stri
 | `CreateReceivingAddress` | `POST /v1/receiving-addresses` | `CreateReceivingAddress` | `ReceivingAddress` |
 | `ListReceivingAddresses` | `GET /v1/receiving-addresses` | — | `ReceivingAddressList` |
 | `GetReceivingAddress` | `GET /v1/receiving-addresses/{receiving_address_ref}` | — | `ReceivingAddress` |
+| `ListReceivingAddressChanges` | `GET /v1/receiving-address-changes` | — | `ReceivingAddressChangeList` |
+| `SubmitAmlCheck` | `POST /v1/aml-checks` | `AmlCheckRequest` | `AmlCheckAcceptance` |
+| `GetAmlCheck` | `GET /v1/aml-checks/{check_ref}` | — | `AmlCheck` |
+| `SubmitFreeAmlCheck` | `POST /v1/free-aml-checks` | `FreeAmlCheckRequest` | `AmlCheckAcceptance` |
+| `GetFreeAmlCheck` | `GET /v1/free-aml-checks/{check_ref}` | — | `FreeAmlCheck` |
 | `SubmitQuoteRequest` | `POST /v1/quote-requests` | `QuoteRequest` | `QuoteRequestAcceptance` |
 | `SubmitQuoteBatchRequest` | `POST /v1/quote-requests/batch` | `QuoteBatchRequest` | `QuoteRequestAcceptance` |
 | `GetQuoteRequest` | `GET /v1/quote-requests/{request_ref}` | — | `QuoteRequestStatus` |
@@ -35,6 +40,15 @@ Every method's first argument is `context.Context`. Reference arguments are stri
 
 For example, `GetBalance(ctx, accountRef, nil)` reads an account, and `SubmitTransfer(ctx, nil, originalKey, request)` submits an accepted quote. The client path-escapes references and URL-encodes query values. It does not authorize customer access to those references.
 
+## Receiving address detail
+
+`publicapi.ReadReceivingAddress(ctx, client, ref)` returns
+`(*wire.ReceivingAddressChange, error)`. It reads one address through
+`GetReceivingAddress` and includes the response's `Arctex-Rotation-State`.
+It rejects missing or ambiguous headers and an unexpected reference. The
+generated method by itself returns the JSON body only. Check status and
+[verify each successor](integration.md#receiving-address-changes) before use.
+
 ## Query parameters
 
 Pass filters through `url.Values`; its values are strings even for numeric parameters. Use only parameters published for the selected surface.
@@ -44,6 +58,7 @@ Pass filters through `url.Values`; its values are strings even for numeric param
 | `GetBalance` | `as_of` timestamp |
 | `ListStatementEntries` | `limit`, `offset` |
 | `ListReceivingAddresses` | `account_ref`, `cursor`, `limit` |
+| `ListReceivingAddressChanges` | `account_ref`, `cursor`, `limit` |
 | `ListDepositRevisions` | `account_ref`, `receiving_address_ref`, `cursor`, `limit` |
 | `ListTransfers` | `quote_ref`, `transfer_ref`, `state`, `cursor`, `limit` |
 | `ListFinancialEffects` | `account_ref`, `deposit_ref`, `transfer_ref`, `journal_entry_ref`, `cursor`, `limit` |
